@@ -11,7 +11,6 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
     <style>
-        /* Apple-style Typography & Dark Theme */
         :root {
             --apple-bg: #000000;
             --apple-panel: rgba(28, 28, 30, 0.75);
@@ -32,6 +31,7 @@
             justify-content: center;
             margin: 0;
             -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
         }
 
         .main-container {
@@ -40,7 +40,7 @@
             padding: 20px;
         }
 
-        /* Glassmorphism Dark Panel */
+        /* Glassmorphism Panel */
         .premium-card {
             background: var(--apple-panel);
             backdrop-filter: blur(25px);
@@ -49,14 +49,59 @@
             border: 1px solid var(--apple-border);
             box-shadow: 0 25px 50px rgba(0,0,0,0.5);
             padding: 45px 35px;
+            min-height: 380px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
         }
 
-        h3 {
+        /* Smooth Transition Elements */
+        #loader-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease;
+        }
+
+        #main-ui {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Apple-style Loader */
+        .apple-spinner {
+            width: 44px;
+            height: 44px;
+            border: 3px solid rgba(255, 255, 255, 0.1);
+            border-top: 3px solid var(--apple-blue);
+            border-radius: 50%;
+            animation: spin 0.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loader-status {
+            font-size: 0.9rem;
+            color: var(--apple-text-muted);
+            font-weight: 500;
+            letter-spacing: -0.1px;
+        }
+
+        .loader-progress {
+            font-size: 1.1rem;
             font-weight: 600;
-            letter-spacing: -0.5px;
+            color: var(--apple-text-main);
+            margin-top: 5px;
         }
 
-        /* Input Field (Dark iOS Style) */
+        /* Input Customizations */
         .input-group-custom {
             position: relative;
             margin-bottom: 35px;
@@ -96,12 +141,12 @@
             z-index: 10;
         }
 
-        /* Result Card (Light Gray / Titanium Finish) */
+        /* Premium Titanium Card Details */
         .result-box {
             background: linear-gradient(135deg, #f2f2f7 0%, #d1d1d6 100%);
             border-radius: 18px;
             padding: 25px;
-            color: #1c1c1e; /* Dark text on light card */
+            color: #1c1c1e;
             box-shadow: 0 15px 30px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.8);
             display: none;
             opacity: 0;
@@ -115,14 +160,16 @@
             transform: scale(1) translateY(0);
         }
 
+        /* Adjusted Logos to be uniform, large and dynamic */
         .brand-logo {
-            height: 42px; /* Increased height to make logos larger and perfectly balanced */
+            height: 38px;
+            max-width: 90px;
             object-fit: contain;
         }
 
         .chip-icon {
-            height: 42px; /* Scaled to match the new logo height */
-            width: 54px;
+            height: 38px;
+            width: 48px;
             background: linear-gradient(135deg, #e5e5ea 0%, #a1a1a6 100%);
             border-radius: 6px;
             border: 1px solid rgba(0,0,0,0.1);
@@ -157,7 +204,6 @@
             letter-spacing: 0.5px;
         }
 
-        /* Not Found State */
         .not-found-text {
             color: #ff453a;
             font-weight: 500;
@@ -168,76 +214,222 @@
 <body>
 
     <div class="main-container">
-        <div class="premium-card text-center">
-            <h3 class="mb-2 text-white">BIN Lookup</h3>
-            <p class="mb-4" style="color: var(--apple-text-muted); font-size: 0.95rem;">Enter a card number to identify its network.</p>
-
-            <div class="input-group-custom">
-                <i class="bi bi-credit-card input-icon"></i>
-                <input type="text" id="cc-input" class="form-control-cc" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="off">
+        <div class="premium-card">
+            
+            <!-- Apple-Tier Loader Screen -->
+            <div id="loader-screen">
+                <div class="apple-spinner"></div>
+                <div class="loader-status" id="load-status">Preparing secure database...</div>
+                <div class="loader-progress" id="load-progress">0%</div>
             </div>
 
-            <!-- Light Gray Result Card -->
-            <div id="result-card" class="result-box text-start">
-                <div class="d-flex justify-content-between align-items-start mb-3">
-                    <div class="chip-icon"></div>
-                    <img id="card-logo" src="" alt="Brand Logo" class="brand-logo" style="display: none;">
-                    <i id="generic-logo" class="bi bi-credit-card-2-front fs-1 text-dark"></i>
+            <!-- Main UI Form -->
+            <div id="main-ui" class="text-center">
+                <h3 class="mb-2 text-white">BIN Lookup</h3>
+                <p class="mb-4" style="color: var(--apple-text-muted); font-size: 0.95rem;">Enter a card number to retrieve network identification data.</p>
+
+                <div class="input-group-custom">
+                    <i class="bi bi-credit-card input-icon"></i>
+                    <input type="text" id="cc-input" class="form-control-cc" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="off">
                 </div>
 
-                <div class="mb-4">
-                    <div class="data-label">BIN / IIN</div>
-                    <div class="data-value fs-4" id="res-bin" style="letter-spacing: 2px;">----</div>
-                </div>
-
-                <div class="row">
-                    <div class="col-6">
-                        <div class="data-label">Card Type</div>
-                        <div class="data-value" id="res-type">----</div>
+                <!-- Titanium Result Card -->
+                <div id="result-card" class="result-box text-start">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="chip-icon"></div>
+                        <!-- Container for dynamic logo resizing -->
+                        <div style="height: 38px; display: flex; align-items: center;">
+                            <img id="card-logo" src="" alt="Brand Logo" class="brand-logo" style="display: none;">
+                            <i id="generic-logo" class="bi bi-credit-card-2-front fs-1 text-dark" style="display: block;"></i>
+                        </div>
                     </div>
-                    <div class="col-6 text-end">
-                        <div class="data-label">Network</div>
-                        <div class="data-value" id="res-brand">----</div>
+
+                    <div class="mb-4">
+                        <div class="data-label">BIN / IIN</div>
+                        <div class="data-value fs-4" id="res-bin" style="letter-spacing: 2px;">----</div>
                     </div>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="data-label">Card Type</div>
+                            <div class="data-value" id="res-type">----</div>
+                        </div>
+                        <div class="col-6 text-end">
+                            <div class="data-label">Network</div>
+                            <div class="data-value" id="res-brand">----</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Messages -->
+                <div id="not-found" class="mt-4 not-found-text" style="display: none;">
+                    <i class="bi bi-exclamation-circle-fill me-1"></i> BIN not registered in database.
                 </div>
             </div>
 
-            <!-- Not Found State -->
-            <div id="not-found" class="mt-4 not-found-text" style="display: none;">
-                <i class="bi bi-exclamation-circle-fill me-1"></i> BIN not found in database.
-            </div>
         </div>
     </div>
 
     <script>
-        // Dictionary of Logos (Replaced the heavily padded Amex Data URI with the official full-bleed SVG)
+        // Dictionary of optimized network logos (including custom cropped high-vis Amex logo)
         const LOGOS = {
             VISA: "https://upload.wikimedia.org/wikipedia/commons/5/5c/Visa_Inc._logo_%282021%E2%80%93present%29.svg",
             MASTERCARD: "https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg",
             DISCOVER: "https://upload.wikimedia.org/wikipedia/commons/5/57/Discover_Card_logo.svg",
-            AMEX: "https://upload.wikimedia.org/wikipedia/commons/f/fa/American_Express_logo_%282018%29.svg"
+            // The custom viewBox cropped to (3 9 42 30) isolates the AMEX visual block so it displays standard size and prominence
+            AMEX: "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='3 9 42 30' width='100' height='100'%3E%3Cpath fill='%231976D2' d='M45,35c0,2.209-1.791,4-4,4H7c-2.209,0-4-1.791-4-4V13c0-2.209,1.791-4,4-4h34c2.209,0,4,1.791,4,4V35z'/%3E%3Cpath fill='%23FFF' d='M22.255 20l-2.113 4.683L18.039 20h-2.695v6.726L12.341 20h-2.274L7 26.981h1.815l.671-1.558h3.432l.682 1.558h3.465v-5.185l2.299 5.185h1.563l2.351-5.095v5.095H25V20H22.255zM10.135 23.915l1.026-2.44 1.066 2.44H10.135zM37.883 23.413L41 20.018h-2.217l-1.994 2.164L34.86 20H28v6.982h6.635l2.092-2.311L38.767 27h2.21L37.883 23.413zM33.728 25.516h-4.011v-1.381h3.838v-1.323h-3.838v-1.308l4.234.012 1.693 1.897L33.728 25.516z'/%3E%3C/svg%3E"
         };
 
-        // Fallback mock data just in case data.json isn't loaded
-        const fallbackData = [
-            { "bin": 19627, "type": "DEBIT", "brand": "PRIVATE LABEL" },
-            { "bin": 411111, "type": "CREDIT", "brand": "VISA" },
-            { "bin": 510000, "type": "CREDIT", "brand": "MASTERCARD" },
-            { "bin": 340000, "type": "CREDIT", "brand": "AMERICAN EXPRESS" },
-            { "bin": 601100, "type": "CREDIT", "brand": "DISCOVER" }
-        ];
+        const DB_NAME = 'BinLookupApp';
+        const STORE_NAME = 'database';
+        const DB_VERSION = 1;
 
         let binDatabase = [];
 
-        // Fetch data.json
-        fetch('data.json')
-            .then(response => response.json())
-            .then(data => { binDatabase = data; })
-            .catch(error => {
-                console.warn("Could not load data.json. Using fallback.", error);
-                binDatabase = fallbackData;
+        // IndexedDB Initialization
+        function openDB() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(STORE_NAME)) {
+                        db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = (e) => resolve(e.target.result);
+                request.onerror = (e) => reject(e.target.error);
             });
+        }
 
+        async function getCachedDatabase() {
+            try {
+                const db = await openDB();
+                return new Promise((resolve) => {
+                    const transaction = db.transaction(STORE_NAME, 'readonly');
+                    const store = transaction.objectStore(STORE_NAME);
+                    const request = store.get('bin_data');
+                    request.onsuccess = () => resolve(request.result ? request.result.payload : null);
+                    request.onerror = () => resolve(null);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        async function cacheDatabase(payload) {
+            try {
+                const db = await openDB();
+                return new Promise((resolve) => {
+                    const transaction = db.transaction(STORE_NAME, 'readwrite');
+                    const store = transaction.objectStore(STORE_NAME);
+                    store.put({ id: 'bin_data', payload });
+                    transaction.oncomplete = () => resolve();
+                });
+            } catch (e) {
+                console.error("Cache system failure:", e);
+            }
+        }
+
+        // Beautiful visual steps update
+        function updateLoader(text, percentage) {
+            document.getElementById('load-status').innerText = text;
+            if (percentage !== null) {
+                document.getElementById('load-progress').innerText = `${percentage}%`;
+            } else {
+                document.getElementById('load-progress').innerText = '';
+            }
+        }
+
+        // Initialize App & Data engine
+        async function initApp() {
+            const cached = await getCachedDatabase();
+            if (cached) {
+                updateLoader("Optimizing cached database...", null);
+                binDatabase = cached;
+                launchUI();
+            } else {
+                downloadDatabase();
+            }
+        }
+
+        // Streaming download engine (Handles 23MB files with performance monitoring)
+        async function downloadDatabase() {
+            updateLoader("Establishing secure connection...", 0);
+            try {
+                const response = await fetch('data.json');
+                if (!response.ok) throw new Error("Server communication error");
+
+                const contentLength = response.headers.get('content-length');
+                const totalBytes = contentLength ? parseInt(contentLength, 10) : 0;
+                
+                const reader = response.body.getReader();
+                let loadedBytes = 0;
+                let chunks = [];
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+                    chunks.push(value);
+                    loadedBytes += value.length;
+                    
+                    if (totalBytes) {
+                        const percent = Math.round((loadedBytes / totalBytes) * 100);
+                        updateLoader("Downloading secure records...", percent);
+                    } else {
+                        updateLoader(`Downloading... ${(loadedBytes / 1024 / 1024).toFixed(1)} MB`, null);
+                    }
+                }
+
+                updateLoader("Decompressing assets...", null);
+                let allChunks = new Uint8Array(loadedBytes);
+                let position = 0;
+                for (let chunk of chunks) {
+                    allChunks.set(chunk, position);
+                    position += chunk.length;
+                }
+
+                const decodedData = new TextDecoder("utf-8").decode(allChunks);
+                updateLoader("Processing data tree...", null);
+                
+                binDatabase = JSON.parse(decodedData);
+                
+                // Save database to browser IndexedDB for permanent millisecond loadtimes
+                updateLoader("Caching database...", null);
+                await cacheDatabase(binDatabase);
+                
+                launchUI();
+            } catch (error) {
+                console.error(error);
+                updateLoader("Loading backup dataset...", null);
+                setTimeout(() => {
+                    binDatabase = [
+                        { "bin": 19627, "type": "DEBIT", "brand": "PRIVATE LABEL" },
+                        { "bin": 411111, "type": "CREDIT", "brand": "VISA" },
+                        { "bin": 510000, "type": "CREDIT", "brand": "MASTERCARD" },
+                        { "bin": 340000, "type": "CREDIT", "brand": "AMERICAN EXPRESS" },
+                        { "bin": 601100, "type": "CREDIT", "brand": "DISCOVER" }
+                    ];
+                    launchUI();
+                }, 1000);
+            }
+        }
+
+        function launchUI() {
+            const loader = document.getElementById('loader-screen');
+            const mainUI = document.getElementById('main-ui');
+
+            loader.style.opacity = '0';
+            setTimeout(() => {
+                loader.style.display = 'none';
+                mainUI.style.display = 'block';
+                setTimeout(() => {
+                    mainUI.style.opacity = '1';
+                    document.getElementById('cc-input').focus();
+                }, 50);
+            }, 400);
+        }
+
+        // Input monitoring and processing
         const ccInput = document.getElementById('cc-input');
         const resultCard = document.getElementById('result-card');
         const notFound = document.getElementById('not-found');
@@ -311,6 +503,9 @@
                 }
             }, 300);
         }
+
+        // Run application on bootstrap
+        initApp();
     </script>
 </body>
 </html>
