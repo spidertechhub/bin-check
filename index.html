@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium BIN Checker</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        /* Apple-style Typography & Dark Theme */
+        :root {
+            --apple-bg: #000000;
+            --apple-panel: rgba(28, 28, 30, 0.75);
+            --apple-border: rgba(255, 255, 255, 0.12);
+            --apple-text-main: #f5f5f7;
+            --apple-text-muted: #86868b;
+            --apple-blue: #0A84FF;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--apple-bg);
+            background-image: radial-gradient(circle at 50% 0%, #1a1a24 0%, #000000 70%);
+            color: var(--apple-text-main);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .main-container {
+            max-width: 500px;
+            width: 100%;
+            padding: 20px;
+        }
+
+        /* Glassmorphism Dark Panel */
+        .premium-card {
+            background: var(--apple-panel);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 24px;
+            border: 1px solid var(--apple-border);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            padding: 45px 35px;
+        }
+
+        h3 {
+            font-weight: 600;
+            letter-spacing: -0.5px;
+        }
+
+        /* Input Field (Dark iOS Style) */
+        .input-group-custom {
+            position: relative;
+            margin-bottom: 35px;
+        }
+
+        .form-control-cc {
+            width: 100%;
+            padding: 18px 20px 18px 55px;
+            font-size: 1.25rem;
+            letter-spacing: 2.5px;
+            border-radius: 14px;
+            border: 1px solid var(--apple-border);
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .form-control-cc::placeholder {
+            color: #48484a;
+        }
+
+        .form-control-cc:focus {
+            outline: none;
+            border-color: var(--apple-blue);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 4px rgba(10, 132, 255, 0.25);
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.4rem;
+            color: var(--apple-text-muted);
+            z-index: 10;
+        }
+
+        /* Result Card (Light Gray / Titanium Finish) */
+        .result-box {
+            background: linear-gradient(135deg, #f2f2f7 0%, #d1d1d6 100%);
+            border-radius: 18px;
+            padding: 25px;
+            color: #1c1c1e; /* Dark text on light card */
+            box-shadow: 0 15px 30px rgba(0,0,0,0.4), inset 0 1px 1px rgba(255,255,255,0.8);
+            display: none;
+            opacity: 0;
+            transform: scale(0.95) translateY(10px);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .result-box.show {
+            display: block;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        .brand-logo {
+            height: 42px; /* Increased height to make logos larger and perfectly balanced */
+            object-fit: contain;
+        }
+
+        .chip-icon {
+            height: 42px; /* Scaled to match the new logo height */
+            width: 54px;
+            background: linear-gradient(135deg, #e5e5ea 0%, #a1a1a6 100%);
+            border-radius: 6px;
+            border: 1px solid rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.5);
+        }
+        
+        .chip-icon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 1px;
+            background: rgba(0,0,0,0.15);
+            top: 50%;
+        }
+
+        .data-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #6e6e73;
+            margin-bottom: 2px;
+            font-weight: 600;
+        }
+
+        .data-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #000000;
+            letter-spacing: 0.5px;
+        }
+
+        /* Not Found State */
+        .not-found-text {
+            color: #ff453a;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="premium-card text-center">
+            <h3 class="mb-2 text-white">BIN Lookup</h3>
+            <p class="mb-4" style="color: var(--apple-text-muted); font-size: 0.95rem;">Enter a card number to identify its network.</p>
+
+            <div class="input-group-custom">
+                <i class="bi bi-credit-card input-icon"></i>
+                <input type="text" id="cc-input" class="form-control-cc" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="off">
+            </div>
+
+            <!-- Light Gray Result Card -->
+            <div id="result-card" class="result-box text-start">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="chip-icon"></div>
+                    <img id="card-logo" src="" alt="Brand Logo" class="brand-logo" style="display: none;">
+                    <i id="generic-logo" class="bi bi-credit-card-2-front fs-1 text-dark"></i>
+                </div>
+
+                <div class="mb-4">
+                    <div class="data-label">BIN / IIN</div>
+                    <div class="data-value fs-4" id="res-bin" style="letter-spacing: 2px;">----</div>
+                </div>
+
+                <div class="row">
+                    <div class="col-6">
+                        <div class="data-label">Card Type</div>
+                        <div class="data-value" id="res-type">----</div>
+                    </div>
+                    <div class="col-6 text-end">
+                        <div class="data-label">Network</div>
+                        <div class="data-value" id="res-brand">----</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Not Found State -->
+            <div id="not-found" class="mt-4 not-found-text" style="display: none;">
+                <i class="bi bi-exclamation-circle-fill me-1"></i> BIN not found in database.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dictionary of Logos (Replaced the heavily padded Amex Data URI with the official full-bleed SVG)
+        const LOGOS = {
+            VISA: "https://upload.wikimedia.org/wikipedia/commons/5/5c/Visa_Inc._logo_%282021%E2%80%93present%29.svg",
+            MASTERCARD: "https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg",
+            DISCOVER: "https://upload.wikimedia.org/wikipedia/commons/5/57/Discover_Card_logo.svg",
+            AMEX: "https://upload.wikimedia.org/wikipedia/commons/f/fa/American_Express_logo_%282018%29.svg"
+        };
+
+        // Fallback mock data just in case data.json isn't loaded
+        const fallbackData = [
+            { "bin": 19627, "type": "DEBIT", "brand": "PRIVATE LABEL" },
+            { "bin": 411111, "type": "CREDIT", "brand": "VISA" },
+            { "bin": 510000, "type": "CREDIT", "brand": "MASTERCARD" },
+            { "bin": 340000, "type": "CREDIT", "brand": "AMERICAN EXPRESS" },
+            { "bin": 601100, "type": "CREDIT", "brand": "DISCOVER" }
+        ];
+
+        let binDatabase = [];
+
+        // Fetch data.json
+        fetch('data.json')
+            .then(response => response.json())
+            .then(data => { binDatabase = data; })
+            .catch(error => {
+                console.warn("Could not load data.json. Using fallback.", error);
+                binDatabase = fallbackData;
+            });
+
+        const ccInput = document.getElementById('cc-input');
+        const resultCard = document.getElementById('result-card');
+        const notFound = document.getElementById('not-found');
+        const logoImg = document.getElementById('card-logo');
+        const genericLogo = document.getElementById('generic-logo');
+
+        ccInput.addEventListener('input', function (e) {
+            let rawValue = e.target.value.replace(/\D/g, '');
+            let formattedValue = rawValue.replace(/(\d{4})/g, '$1 ').trim();
+            e.target.value = formattedValue;
+
+            if (rawValue.length >= 5) {
+                checkBin(rawValue);
+            } else {
+                hideResult();
+            }
+        });
+
+        function checkBin(cardNumber) {
+            const matchedData = binDatabase.find(item => cardNumber.startsWith(String(item.bin)));
+
+            if (matchedData) {
+                showResult(matchedData, cardNumber);
+            } else if (cardNumber.length >= 6) {
+                resultCard.classList.remove('show');
+                setTimeout(() => resultCard.style.display = 'none', 300);
+                notFound.style.display = 'block';
+            }
+        }
+
+        function showResult(data, cardNumber) {
+            notFound.style.display = 'none';
+            
+            document.getElementById('res-bin').innerText = data.bin;
+            document.getElementById('res-type').innerText = data.type || 'UNKNOWN';
+            document.getElementById('res-brand').innerText = data.brand || 'UNKNOWN';
+
+            let logoUrl = null;
+            if (/^4/.test(cardNumber)) logoUrl = LOGOS.VISA;
+            else if (/^5[1-5]|^2[2-7]/.test(cardNumber)) logoUrl = LOGOS.MASTERCARD;
+            else if (/^3[47]/.test(cardNumber)) logoUrl = LOGOS.AMEX;
+            else if (/^6/.test(cardNumber)) logoUrl = LOGOS.DISCOVER;
+            
+            if (!logoUrl && data.brand) {
+                const brandUpper = data.brand.toUpperCase();
+                if (brandUpper.includes('VISA')) logoUrl = LOGOS.VISA;
+                else if (brandUpper.includes('MASTER')) logoUrl = LOGOS.MASTERCARD;
+                else if (brandUpper.includes('AMEX') || brandUpper.includes('AMERICAN EXPRESS')) logoUrl = LOGOS.AMEX;
+                else if (brandUpper.includes('DISCOVER')) logoUrl = LOGOS.DISCOVER;
+            }
+
+            if (logoUrl) {
+                logoImg.src = logoUrl;
+                logoImg.style.display = 'block';
+                genericLogo.style.display = 'none';
+            } else {
+                logoImg.style.display = 'none';
+                genericLogo.style.display = 'block';
+            }
+
+            resultCard.style.display = 'block';
+            setTimeout(() => resultCard.classList.add('show'), 10);
+        }
+
+        function hideResult() {
+            resultCard.classList.remove('show');
+            notFound.style.display = 'none';
+            setTimeout(() => {
+                if(!resultCard.classList.contains('show')) {
+                    resultCard.style.display = 'none';
+                }
+            }, 300);
+        }
+    </script>
+</body>
+</html>
